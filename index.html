@@ -1,0 +1,714 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>iPhoneでGoogle Chatの通知音が鳴らないときの確認手順</title>
+  <style>
+    :root {
+      --bg: #f7f8f3;
+      --ink: #16201d;
+      --muted: #5b6762;
+      --line: #d8ddd4;
+      --panel: #ffffff;
+      --green: #1f7a56;
+      --blue: #2b65b1;
+      --yellow: #b56a00;
+      --red: #b83b3b;
+      --shadow: 0 18px 50px rgba(22, 32, 29, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background:
+        linear-gradient(140deg, rgba(31, 122, 86, 0.10), transparent 34%),
+        linear-gradient(320deg, rgba(43, 101, 177, 0.11), transparent 38%),
+        var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Sans", "Yu Gothic", Meiryo, sans-serif;
+      line-height: 1.65;
+      letter-spacing: 0;
+    }
+
+    a {
+      color: var(--blue);
+      text-decoration: none;
+      border-bottom: 1px solid rgba(43, 101, 177, 0.35);
+    }
+
+    .deck {
+      min-height: 100vh;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+    }
+
+    header,
+    footer {
+      width: min(1180px, calc(100vw - 32px));
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    header {
+      padding: 18px 0 8px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    footer {
+      padding: 8px 0 18px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: conic-gradient(from 210deg, #34a853, #4285f4, #fbbc04, #ea4335, #34a853);
+      box-shadow: inset 0 0 0 6px rgba(255,255,255,0.76);
+    }
+
+    main {
+      width: min(1180px, calc(100vw - 32px));
+      margin: 0 auto;
+      display: grid;
+      align-items: center;
+    }
+
+    .slide {
+      display: none;
+      min-height: min(760px, calc(100vh - 138px));
+      background: rgba(255, 255, 255, 0.86);
+      border: 1px solid rgba(216, 221, 212, 0.92);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      padding: clamp(24px, 4vw, 58px);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .slide.active {
+      display: grid;
+      align-content: center;
+      gap: 24px;
+    }
+
+    .kicker {
+      color: var(--green);
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0;
+      text-transform: uppercase;
+    }
+
+    h1,
+    h2 {
+      margin: 0;
+      line-height: 1.16;
+      letter-spacing: 0;
+    }
+
+    h1 {
+      font-size: clamp(36px, 6vw, 72px);
+      max-width: 980px;
+    }
+
+    h2 {
+      font-size: clamp(30px, 4vw, 52px);
+      max-width: 980px;
+    }
+
+    p {
+      margin: 0;
+      color: var(--muted);
+      font-size: clamp(17px, 2.1vw, 24px);
+      max-width: 900px;
+    }
+
+    .lead {
+      color: #34403b;
+      font-size: clamp(19px, 2.4vw, 28px);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .grid.two {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .card,
+    .check,
+    .source {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 18px;
+    }
+
+    .card h3,
+    .check h3 {
+      margin: 0 0 8px;
+      font-size: 20px;
+      line-height: 1.35;
+    }
+
+    .card p,
+    .check p,
+    li {
+      font-size: 16px;
+      color: #40504a;
+    }
+
+    ul,
+    ol {
+      margin: 0;
+      padding-left: 1.25em;
+    }
+
+    li + li {
+      margin-top: 8px;
+    }
+
+    .flow {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+      align-items: stretch;
+    }
+
+    .step {
+      background: #fbfcf9;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 14px;
+      min-height: 124px;
+    }
+
+    .num {
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      display: inline-grid;
+      place-items: center;
+      background: var(--ink);
+      color: white;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      min-height: 28px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: #fbfcf9;
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .phone {
+      width: min(330px, 100%);
+      aspect-ratio: 9 / 18;
+      border-radius: 34px;
+      border: 10px solid #202827;
+      background: #f3f6f1;
+      padding: 18px;
+      box-shadow: 0 22px 46px rgba(22, 32, 29, 0.22);
+      justify-self: center;
+    }
+
+    .phone-screen {
+      height: 100%;
+      display: grid;
+      grid-template-rows: auto 1fr;
+      gap: 14px;
+    }
+
+    .phone-bar {
+      display: flex;
+      justify-content: space-between;
+      color: #64706b;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .notice {
+      background: white;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px;
+      box-shadow: 0 8px 20px rgba(22, 32, 29, 0.08);
+    }
+
+    .notice + .notice {
+      margin-top: 10px;
+    }
+
+    .notice strong {
+      display: block;
+      font-size: 14px;
+    }
+
+    .notice span {
+      display: block;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .split {
+      display: grid;
+      grid-template-columns: 1fr 380px;
+      gap: 34px;
+      align-items: center;
+    }
+
+    .priority {
+      border-left: 5px solid var(--green);
+    }
+
+    .warning {
+      border-left: 5px solid var(--yellow);
+    }
+
+    .danger {
+      border-left: 5px solid var(--red);
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      gap: 16px;
+    }
+
+    button {
+      appearance: none;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: white;
+      color: var(--ink);
+      min-width: 44px;
+      min-height: 42px;
+      padding: 8px 14px;
+      font: inherit;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    button:hover {
+      border-color: var(--green);
+    }
+
+    .progress {
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .small {
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .source {
+      font-size: 14px;
+      color: #40504a;
+    }
+
+    .source + .source {
+      margin-top: 10px;
+    }
+
+    @media (max-width: 860px) {
+      .slide {
+        min-height: auto;
+      }
+
+      .grid,
+      .grid.two,
+      .split,
+      .flow {
+        grid-template-columns: 1fr;
+      }
+
+      .phone {
+        width: min(280px, 100%);
+      }
+
+      header {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+    }
+
+    @media print {
+      body {
+        background: white;
+      }
+
+      header,
+      footer {
+        display: none;
+      }
+
+      main {
+        width: 100%;
+      }
+
+      .slide,
+      .slide.active {
+        display: grid;
+        min-height: 100vh;
+        border: 0;
+        box-shadow: none;
+        page-break-after: always;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="deck">
+    <header>
+      <div class="brand"><span class="mark" aria-hidden="true"></span><span>Google Chat通知音トラブル解決ガイド</span></div>
+      <div>更新日: 2026年5月9日</div>
+    </header>
+
+    <main aria-live="polite">
+      <section class="slide active">
+        <div class="split">
+          <div>
+            <div class="kicker">iPhone / Google Chat</div>
+            <h1>通知音が鳴らない原因を、順番に切り分ける</h1>
+            <p class="lead">「通知は届くのに音が出ない」「たまにしか鳴らない」「特定の相手だけ気づかない」を、iPhone側・Google Chat側・PC側の3方向から確認します。</p>
+            <div class="tags">
+              <span class="tag">最短5分チェック</span>
+              <span class="tag">公式情報ベース</span>
+              <span class="tag">原因別の対処</span>
+            </div>
+          </div>
+          <div class="phone" aria-label="通知イメージ">
+            <div class="phone-screen">
+              <div class="phone-bar"><span>9:41</span><span>通知</span></div>
+              <div>
+                <div class="notice"><strong>Google Chat</strong><span>新しいメッセージがあります</span></div>
+                <div class="notice"><strong>音が鳴らない</strong><span>原因は1つとは限りません</span></div>
+                <div class="notice"><strong>順番に確認</strong><span>本体設定 → Chat設定 → 個別会話</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide">
+        <div class="kicker">結論</div>
+        <h2>まず疑うべき原因は7つ</h2>
+        <div class="grid">
+          <div class="card priority"><h3>iPhoneの通知許可</h3><p>Google Chatの通知自体、通知音、ロック画面・バナー表示が無効になっている。</p></div>
+          <div class="card priority"><h3>サウンド設定</h3><p>消音モード、着信音と通知音量、アプリ個別のサウンド設定が影響している。</p></div>
+          <div class="card warning"><h3>集中モード</h3><p>仕事・睡眠・おやすみモードなどが通知を遅らせたり消音している。</p></div>
+          <div class="card warning"><h3>通知要約</h3><p>Google Chatが通知要約に入っていると、即時ではなくまとめて届くことがある。</p></div>
+          <div class="card warning"><h3>Chatのステータス</h3><p>Google Chat側が「サイレント」だと、Chat/Gmail全体の通知が一時停止する。</p></div>
+          <div class="card danger"><h3>会話単位のミュート</h3><p>特定のDM、グループ、スペースだけ通知が止まっている可能性がある。</p></div>
+          <div class="card danger"><h3>PC側で受けている</h3><p>PCのChatやGmailを開いていると、モバイルではなくPC側に通知が出る場合がある。</p></div>
+        </div>
+      </section>
+
+      <section class="slide">
+        <div class="kicker">最短ルート</div>
+        <h2>この順番で確認すると迷いにくい</h2>
+        <div class="flow">
+          <div class="step"><span class="num">1</span><h3>本体音量</h3><p>消音モードと通知音量を確認</p></div>
+          <div class="step"><span class="num">2</span><h3>アプリ通知</h3><p>iPhone設定でChat通知を許可</p></div>
+          <div class="step"><span class="num">3</span><h3>集中モード</h3><p>Google Chatが止められていないか確認</p></div>
+          <div class="step"><span class="num">4</span><h3>Chat設定</h3><p>Chatアプリ内の通知とステータスを確認</p></div>
+          <div class="step"><span class="num">5</span><h3>個別会話</h3><p>DMやスペースの通知設定を確認</p></div>
+        </div>
+        <p>「全部鳴らない」なら1から3、「特定の会話だけ鳴らない」なら4から5を重点的に見ます。</p>
+      </section>
+
+      <section class="slide">
+        <div class="kicker">iPhone側 1</div>
+        <h2>Google Chatの通知許可を確認</h2>
+        <div class="grid two">
+          <div class="check">
+            <h3>確認手順</h3>
+            <ol>
+              <li>iPhoneの「設定」を開く</li>
+              <li>「アプリ」または「通知」から「Chat」を開く</li>
+              <li>「通知を許可」をオンにする</li>
+              <li>「サウンド」をオンにする</li>
+              <li>ロック画面、通知センター、バナーの表示も必要に応じてオンにする</li>
+            </ol>
+          </div>
+          <div class="check priority">
+            <h3>ここがオフだと起きること</h3>
+            <p>メッセージはChatアプリ内に届いていても、iPhoneが外に知らせません。音もバナーも出ないため、気づくのが遅れます。</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide">
+        <div class="kicker">iPhone側 2</div>
+        <h2>音そのものが出る状態か確認</h2>
+        <div class="grid">
+          <div class="card">
+            <h3>消音モード</h3>
+            <p>本体の消音スイッチ、またはアクションボタンのサイレント設定を確認します。消音中は通知音が鳴らないことがあります。</p>
+          </div>
+          <div class="card">
+            <h3>着信音と通知音量</h3>
+            <p>「設定」→「サウンドと触覚」で、着信音と通知音のスライダーが十分上がっているか確認します。</p>
+          </div>
+          <div class="card">
+            <h3>通知音の種類</h3>
+            <p>アプリごとの通知画面に「サウンド」がある場合、音なしではなく実際の通知音を選びます。</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide">
+        <div class="kicker">iPhone側 3</div>
+        <h2>集中モードと通知要約を外す</h2>
+        <div class="grid two">
+          <div class="check warning">
+            <h3>集中モード</h3>
+            <p>「設定」→「集中モード」で、仕事・睡眠・おやすみモードなどを確認します。Google Chatが通知を許可するアプリに入っていない場合、音が鳴らないことがあります。</p>
+          </div>
+          <div class="check warning">
+            <h3>通知要約</h3>
+            <p>「設定」→「通知」→「時刻指定要約」で、Google Chatが要約対象になっていないか確認します。重要な業務通知なら要約から外すのが安全です。</p>
+          </div>
+        </div>
+        <p>Apple公式では、集中モードは通知の配信を遅らせる機能、通知要約は複数アプリの通知をまとめて受け取る機能として説明されています。</p>
+      </section>
+
+      <section class="slide">
+        <div class="kicker">Google Chat側 1</div>
+        <h2>Chatアプリ内の通知を確認</h2>
+        <div class="grid two">
+          <div class="check">
+            <h3>確認する場所</h3>
+            <ol>
+              <li>Google Chatアプリを開く</li>
+              <li>左上のメニューを開く</li>
+              <li>設定から通知関連の項目を確認</li>
+              <li>利用中のGoogleアカウントごとに通知設定を見る</li>
+            </ol>
+          </div>
+          <div class="check priority">
+            <h3>複数アカウントに注意</h3>
+            <p>Google公式は、複数のGoogleアカウントではアカウントごとに通知設定を変えられると説明しています。仕事用アカウントだけ通知が止まっているケースがあります。</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide">
+        <div class="kicker">Google Chat側 2</div>
+        <h2>ステータスが「サイレント」なら通知は止まる</h2>
+        <div class="grid two">
+          <div class="check danger">
+            <h3>確認手順</h3>
+            <ol>
+              <li>Google Chatアプリを開く</li>
+              <li>左上のメニューを開く</li>
+              <li>ステータス表示の横にある下向き矢印をタップ</li>
+              <li>「自動」または通知を受け取れる状態に戻す</li>
+            </ol>
+          </div>
+          <div class="check">
+            <h3>起きること</h3>
+            <p>Google公式では、Chatのステータスが「Do not disturb」の場合、ChatまたはGmailからの通知が一時的にミュートされると説明されています。</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide">
+        <div class="kicker">Google Chat側 3</div>
+        <h2>特定の会話だけならミュートを疑う</h2>
+        <div class="grid">
+          <div class="card">
+            <h3>1対1 DM</h3>
+            <p>相手とのDMだけ通知が来ない場合、その会話の通知がオフ、またはミュートになっている可能性があります。</p>
+          </div>
+          <div class="card">
+            <h3>グループDM</h3>
+            <p>「すべて」「自分宛てのみ」「なし」のような通知範囲が、期待と違っている可能性があります。</p>
+          </div>
+          <div class="card">
+            <h3>スペース</h3>
+            <p>スペースではメイン会話、メンション、自分が参加しているスレッドなど、通知条件が細かく分かれます。</p>
+          </div>
+        </div>
+        <p>Google公式では、会話をミュートするとその会話が強調表示されず、ホームにも表示されにくくなると説明されています。</p>
+      </section>
+
+      <section class="slide">
+        <div class="kicker">見落としやすい原因</div>
+        <h2>PCでChatやGmailを開いていると、iPhoneに来ないことがある</h2>
+        <div class="grid two">
+          <div class="check warning">
+            <h3>Google公式の説明</h3>
+            <p>Chat通知は、最近使ったデバイスに表示されます。PCのGmailやGoogle Chatブラウザタブがアクティブな場合、通知がPC側に出て、iPhone側で気づきにくくなることがあります。</p>
+          </div>
+          <div class="check">
+            <h3>対処</h3>
+            <ol>
+              <li>PCのGmailとGoogle Chatタブを閉じる</li>
+              <li>しばらくPCでChatを触らず、iPhoneでテスト通知を確認する</li>
+              <li>業務中にiPhone通知を優先したい場合、PC側通知設定も見直す</li>
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide">
+        <div class="kicker">復旧チェック</div>
+        <h2>最後にこのチェックリストで確認</h2>
+        <div class="grid two">
+          <div class="check">
+            <h3>iPhone</h3>
+            <ul>
+              <li>Chatの「通知を許可」がオン</li>
+              <li>Chatの「サウンド」がオン</li>
+              <li>通知音量が十分に上がっている</li>
+              <li>消音モードではない</li>
+              <li>集中モードでChatが止められていない</li>
+              <li>通知要約にChatを入れていない</li>
+            </ul>
+          </div>
+          <div class="check">
+            <h3>Google Chat</h3>
+            <ul>
+              <li>アプリ内通知がオン</li>
+              <li>対象アカウントの通知がオン</li>
+              <li>ステータスが「サイレント」ではない</li>
+              <li>対象DM・グループ・スペースがミュートではない</li>
+              <li>PC側のChat/Gmailが通知を奪っていない</li>
+              <li>アプリとiOSが更新済み</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide">
+        <div class="kicker">それでも直らない場合</div>
+        <h2>設定の再読み込みを試す</h2>
+        <div class="grid">
+          <div class="card">
+            <h3>アプリ更新</h3>
+            <p>App StoreでGoogle Chatを最新にします。通知まわりの不具合修正が含まれることがあります。</p>
+          </div>
+          <div class="card">
+            <h3>再起動</h3>
+            <p>iPhoneを再起動し、通知設定が反映されるか確認します。</p>
+          </div>
+          <div class="card">
+            <h3>再ログイン</h3>
+            <p>Googleアカウントの認証状態が不安定な場合、ログアウト・ログインで戻ることがあります。</p>
+          </div>
+          <div class="card">
+            <h3>再インストール</h3>
+            <p>最終手段としてGoogle Chatを削除して入れ直し、初回起動時に通知を許可します。</p>
+          </div>
+          <div class="card">
+            <h3>別端末で比較</h3>
+            <p>別のiPhoneやiPadで同じアカウントの通知が鳴るか確認すると、端末側かアカウント側かを切り分けやすくなります。</p>
+          </div>
+          <div class="card">
+            <h3>管理者設定</h3>
+            <p>会社のGoogle Workspaceでは、管理者側の制限や端末管理が関係することもあります。</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide">
+        <div class="kicker">参考情報</div>
+        <h2>参照した公式情報</h2>
+        <div>
+          <div class="source">Google Chatヘルプ: <a href="https://support.google.com/chat/answer/9169357?co=GENIE.Platform%3DiOS&hl=en" target="_blank" rel="noopener">I’m not getting Google Chat notifications</a></div>
+          <div class="source">Google Chatヘルプ: <a href="https://support.google.com/chat/answer/7655718?co=GENIE.Platform%3DiOS&hl=en" target="_blank" rel="noopener">Turn Google Chat notifications on or off</a></div>
+          <div class="source">Google Chatヘルプ: <a href="https://support.google.com/chat/answer/9093489?co=GENIE.Platform%3DiOS&hl=en" target="_blank" rel="noopener">Change your availability status in Google Chat</a></div>
+          <div class="source">Google Chatヘルプ: <a href="https://support.google.com/chat/answer/14254506?co=GENIE.Platform%3DiOS&hl=en" target="_blank" rel="noopener">Mute conversations in Google Chat</a></div>
+          <div class="source">Appleサポート: <a href="https://support.apple.com/en-us/120681" target="_blank" rel="noopener">Turn notifications on or off for a specific app on your iPhone</a></div>
+          <div class="source">Apple iPhoneユーザガイド: <a href="https://support.apple.com/guide/iphone/iph7c3d96bab/ios" target="_blank" rel="noopener">Change notification settings on iPhone</a></div>
+          <div class="source">Apple iPhoneユーザガイド: <a href="https://support.apple.com/guide/iphone/iph07c867f28/ios" target="_blank" rel="noopener">Change iPhone sounds and vibrations</a></div>
+        </div>
+        <p class="small">資料内の手順名は、iOSのバージョンや表示言語によって少し異なる場合があります。</p>
+      </section>
+    </main>
+
+    <footer>
+      <div class="controls">
+        <button id="prev" type="button" aria-label="前のスライド">‹</button>
+        <div class="progress"><span id="current">1</span> / <span id="total">13</span></div>
+        <button id="next" type="button" aria-label="次のスライド">›</button>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    const slides = Array.from(document.querySelectorAll(".slide"));
+    const current = document.getElementById("current");
+    const total = document.getElementById("total");
+    const prev = document.getElementById("prev");
+    const next = document.getElementById("next");
+    let index = 0;
+
+    total.textContent = String(slides.length);
+
+    function showSlide(nextIndex) {
+      index = Math.max(0, Math.min(slides.length - 1, nextIndex));
+      slides.forEach((slide, slideIndex) => {
+        slide.classList.toggle("active", slideIndex === index);
+      });
+      current.textContent = String(index + 1);
+      prev.disabled = index === 0;
+      next.disabled = index === slides.length - 1;
+    }
+
+    prev.addEventListener("click", () => showSlide(index - 1));
+    next.addEventListener("click", () => showSlide(index + 1));
+
+    window.addEventListener("keydown", (event) => {
+      if (event.key === "ArrowRight" || event.key === " ") {
+        event.preventDefault();
+        showSlide(index + 1);
+      }
+      if (event.key === "ArrowLeft") {
+        event.preventDefault();
+        showSlide(index - 1);
+      }
+    });
+
+    showSlide(0);
+  </script>
+</body>
+</html>
